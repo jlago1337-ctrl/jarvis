@@ -69,6 +69,8 @@ Set-Content $TokenFile $token -Encoding UTF8
 Write-Ok "authorised"
 
 $hdr = @{ Authorization = "Bearer $token"; 'User-Agent' = $UA; Accept = 'application/vnd.github+json' }
+$jsonHdr = $hdr.Clone(); $jsonHdr['Content-Type'] = 'application/json'
+function JsonBody($o) { return ($o | ConvertTo-Json -Depth 6 -Compress) }
 
 # ---------------------------------------------------------------- identity
 $me = Invoke-RestMethod -Uri "$Api/user" -Headers $hdr -TimeoutSec 20
@@ -83,13 +85,13 @@ foreach ($n in @($RepoName, "$RepoName-assistant", "$RepoName-ai", "$RepoName-ja
     $repoName = $n; break
   } catch {
     try {
-      $repo = Invoke-RestMethod -Method Post -Uri "$Api/user/repos" -Headers $hdr -TimeoutSec 25 -Body @{
+      $repo = Invoke-RestMethod -Method Post -Uri "$Api/user/repos" -Headers $jsonHdr -TimeoutSec 25 -Body (JsonBody @{
         name        = $n
         description = 'A talk-to JARVIS assistant - voice in, voice out, Iron Man HUD.'
         private     = $false
         auto_init   = $false
         has_issues  = $true
-      }
+      })
       $repoName = $n; break
     } catch { }
   }
@@ -131,7 +133,7 @@ try {
 Write-Step "Enabling GitHub Pages"
 try {
   Invoke-RestMethod -Method Post -Uri "$Api/repos/$($me.login)/$repoName/pages" `
-    -Headers $hdr -TimeoutSec 25 -Body @{ build_type = 'workflow' } | Out-Null
+    -Headers $jsonHdr -TimeoutSec 25 -Body (JsonBody @{ build_type = 'workflow' }) | Out-Null
   Write-Ok "pages enabled (workflow build)"
 } catch {
   try {
@@ -143,7 +145,7 @@ try {
 # kick a build
 try {
   Invoke-RestMethod -Method Post -Uri "$Api/repos/$($me.login)/$repoName/actions/workflows/pages.yml/dispatches" `
-    -Headers $hdr -TimeoutSec 20 -Body @{ ref = 'main' } | Out-Null
+    -Headers $jsonHdr -TimeoutSec 20 -Body (JsonBody @{ ref = 'main' }) | Out-Null
   Write-Ok "workflow dispatched"
 } catch { Write-Warn2 "workflow dispatch failed - it will run on the next push" }
 
