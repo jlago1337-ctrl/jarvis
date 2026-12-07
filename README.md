@@ -71,7 +71,42 @@ index.html        structure
 styles.css        HUD styling — palette, 56px grid, panels, animations
 jarvis-brain.js   conversational engine: intents, knowledge, math, units, live APIs, LLM
 app.js            UI controller: reactor canvas, clock, telemetry, voice I/O, settings
+deploy.ps1        one-command GitHub Pages deploy (device-flow auth → repo → push → Pages)
 ```
+
+---
+
+## Deploy
+
+The site is static, uses only relative asset paths, and needs no build step — so it drops
+onto any host as-is.
+
+### GitHub Pages (automated)
+
+```powershell
+./deploy.ps1
+```
+
+The script requests a GitHub device code, then creates the repository, pushes `main`,
+enables Pages with a workflow build, and prints the live URL. The credential is cached
+in Windows Credential Manager, so later deploys are just:
+
+```powershell
+git push
+```
+
+### Other hosts
+
+| Host | Command | Config in repo |
+|---|---|---|
+| Netlify | `netlify deploy --prod --dir .` | `netlify.toml` |
+| Vercel | `vercel --prod` | `vercel.json` |
+| Cloudflare Pages | `wrangler pages deploy .` | `wrangler.toml` |
+| GitHub Pages | Actions workflow on push | `.github/workflows/pages.yml` |
+
+`_headers` supplies cache and security rules for Netlify and Cloudflare Pages. The
+Content-Security-Policy whitelists the live-data and LLM endpoints — if you add a custom
+provider, append its origin to `connect-src`.
 
 ---
 
