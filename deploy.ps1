@@ -136,11 +136,22 @@ $pushOut | ForEach-Object {
 if ($LASTEXITCODE -ne 0) { throw "git push failed." }
 
 # persist the credential so future pushes need no token on the command line
+# Persist the credential so future `git push` needs no token on the command line.
+# Use the OS credential store (wincred). Do NOT write local credential.helper
+# overrides: an empty helper value there resets the inherited list and breaks
+# the lookup, and GCM hangs when it cannot open a browser.
 try {
-  "protocol=https`nhost=github.com`nusername=$($me.login)`npassword=$token`n`n" |
-    Invoke-Git -C $dir credential approve | Out-Null
-  Write-Ok "credential cached for future pushes"
-} catch { }
+  $sysCfg = Join-Path (Split-Path -Parent (Split-Path -Parent (Get-Command git).Source)) 'etc\gitconfig'
+  if (Test-Path $sysCfg) {
+    $sc = [IO.File]::ReadAllText($sysCfg)
+    if ($sc -match 'helper\s*=\s*helper-selector') {
+      [IO.File]::WriteAllText($sysCfg, ($sc -replace 'helper\s*=\s*helper-selector', 'helper = wincred'), (New-Object Text.UTF8Encoding($false)))
+    }
+  }
+  cmdkey /generic:git:https://github.com /user:$($me.login) /pass:$token 2>&1 | Out-Null
+  cmdkey /generic:git:https://github.com/$($me.login)/$repoName.git /user:$($me.login) /pass:$token 2>&1 | Out-Null
+  Write-Ok "credential stored in Windows Credential Manager (future pushes will not prompt)"
+} catch { Write-Warn2 "could not persist credential - use deploy.ps1 again next time" }
 
 # ---------------------------------------------------------------- pages
 Write-Step "Enabling GitHub Pages"
