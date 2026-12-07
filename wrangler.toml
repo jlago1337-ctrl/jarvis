@@ -1,0 +1,6 @@
+name = "jarvis"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "."
+
+# Deploy with:  wrangler pages deploy .
+# Add a custom domain with:  wrangler pages domain create <domain> --project-name jarvis

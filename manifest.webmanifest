@@ -1,0 +1,19 @@
+{
+  "name": "J.A.R.V.I.S. — Just A Rather Very Intelligent System",
+  "short_name": "J.A.R.V.I.S.",
+  "description": "A talk-to JARVIS assistant with voice in, voice out, and a Stark Industries HUD.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#05080C",
+  "theme_color": "#05080C",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

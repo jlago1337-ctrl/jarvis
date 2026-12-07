@@ -1,0 +1,19 @@
+# Deploy artefacts / secrets — never commit these
+.deploy.env
+.netlify/
+.vercel/
+.wrangler/
+*.local
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Logs
+npm-debug.log*
+yarn-error.log*
+*.log
